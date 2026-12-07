@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чин-Чин</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #141824;
+      color: #ffffff;
+    }
+    .box {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #1f2536;
+      border: 1px solid #343d59;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+    p {
+      margin: 0 0 14px;
+      color: #cbd5e1;
+    }
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 15px;
+    }
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    .main-btn {
+      background: #f59e0b;
+      color: #111827;
+    }
+    .sec-btn {
+      background: #334155;
+      color: #ffffff;
+    }
+    .counter {
+      font-size: 20px;
+      font-weight: bold;
+      color: #fbbf24;
+      margin: 12px 0;
+    }
+    .item {
+      background: #111827;
+      border: 1px solid #2b354d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .meta {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>🥂 Чин-Чин</h1>
+    <p>Комната: <strong id="roomLabel">vyshhorod-main</strong></p>
+
+    <input id="nameInput" type="text" placeholder="Твоё имя (например, Виталий)" />
+    <input id="roomInput" type="text" placeholder="Код комнаты (vyshhorod-main)" />
+
+    <div class="counter">Чин-Чин раз: <span id="count">0</span></div>
+
+    <button id="cheersBtn" class="main-btn" type="button">🥂 Чин-Чин!</button>
+    <button id="clearBtn" class="sec-btn" type="button">Очистить</button>
+
+    <textarea id="msgInput" rows="2" placeholder="Напиши тост или сообщение..."></textarea>
+    <button id="sendBtn" class="main-btn" type="button">Отправить</button>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const nameEl = document.getElementById("nameInput");
+    const roomEl = document.getElementById("roomInput");
+    const roomLabelEl = document.getElementById("roomLabel");
+    const countEl = document.getElementById("count");
+    const cheersBtn = document.getElementById("cheersBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const msgEl = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const listEl = document.getElementById("list");
+
+    nameEl.value = localStorage.getItem("cc_name") || "";
+    roomEl.value = localStorage.getItem("cc_room") || "vyshhorod-main";
+
+    function key() {
+      const r = (roomEl.value || "vyshhorod-main").trim() || "vyshhorod-main";
+      roomLabelEl.textContent = r;
+      return "cc_data_" + r;
+    }
+
+    function getData() {
+      try {
+        const d = JSON.parse(localStorage.getItem(key()) || "{}");
+        return { count: Number(d.count) || 0, items: Array.isArray(d.items) ? d.items : [] };
+      } catch (e) {
+        return { count: 0, items: [] };
+      }
+    }
+
+    function setData(d) {
+      localStorage.setItem(key(), JSON.stringify(d));
+    }
+
+    function render() {
+      const d = getData();
+      countEl.textContent = d.count;
+      listEl.innerHTML = d.items.map(i =>
+        '<div class="item"><div class="meta">' + i.who + ' • ' + i.time + '</div><div>' + i.text + '</div></div>'
+      ).join("");
+    }
+
+    nameEl.addEventListener("input", () => localStorage.setItem("cc_name", nameEl.value));
+    roomEl.addEventListener("input", () => {
+      localStorage.setItem("cc_room", roomEl.value || "vyshhorod-main");
+      render();
+    });
+
+    cheersBtn.addEventListener("click", () => {
+      const d = getData();
+      d.count += 1;
+      d.items.unshift({
+        who: (nameEl.value || "Гость").trim() || "Гость",
+        time: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+        text: "🥂 Чин-Чин!"
+      });
+      setData(d);
+      render();
+    });
+
+    sendBtn.addEventListener("click", () => {
+      const text = (msgEl.value || "").trim();
+      if (!text) return;
+      const d = getData();
+      d.items.unshift({
+        who: (nameEl.value || "Гость").trim() || "Гость",
+        time: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+        text: text
+      });
+      setData(d);
+      msgEl.value = "";
+      render();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      localStorage.removeItem(key());
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
